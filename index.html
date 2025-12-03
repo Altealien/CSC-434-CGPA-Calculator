@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGPA Calculator</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDFBF7',
+                        forest: '#14532d', // Original forest (too dark for text now)
+                        accent: '#22c55e', // Brighter green for text accents
+                        charcoal: '#1f2937', // gray-800
+                        darkest: '#111827', // gray-900
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom smooth transition for list items */
+        .course-item {
+            transition: all 0.3s ease;
+        }
+        .course-item:hover {
+            transform: translateX(5px);
+        }
+        /* Custom scrollbar for table container */
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+        /* Custom Select styling to fix dropdown arrow in dark mode */
+        select {
+             background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+             background-position: right 0.5rem center;
+             background-repeat: no-repeat;
+             background-size: 1.5em 1.5em;
+        }
+    </style>
+</head>
+<body class="bg-darkest min-h-screen font-sans text-cream">
+
+    <div class="max-w-4xl mx-auto p-4 md:p-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-accent mb-2">CGPA Calculator</h1>
+            <p class="text-gray-400">Calculate your Semester GPA and Cumulative GPA easily.</p>
+        </header>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Input Form Section -->
+            <div class="md:col-span-1 space-y-6">
+                
+                <!-- Previous Data Section -->
+                <div class="bg-charcoal rounded-xl shadow-lg p-6 border-t-4 border-green-600">
+                    <h2 class="text-lg font-bold text-cream mb-4 border-b border-gray-700 pb-2">Previous Records</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="prevCgpa" class="block text-sm font-bold text-gray-400 mb-1">Previous CGPA</label>
+                            <input type="number" id="prevCgpa" step="0.01" min="0" max="5" placeholder="e.g., 3.50" 
+                                class="w-full px-4 py-2 bg-darkest border border-gray-700 rounded-lg text-cream placeholder-gray-600 focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors">
+                        </div>
+                        <div>
+                            <label for="prevUnits" class="block text-sm font-bold text-gray-400 mb-1">Previous Total Units</label>
+                            <input type="number" id="prevUnits" min="0" placeholder="e.g., 40" 
+                                class="w-full px-4 py-2 bg-darkest border border-gray-700 rounded-lg text-cream placeholder-gray-600 focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Course Section -->
+                <div class="bg-charcoal rounded-xl shadow-lg p-6 border-t-4 border-accent">
+                    <h2 class="text-lg font-bold text-cream mb-4 border-b border-gray-700 pb-2">Add Course</h2>
+                    <form id="courseForm" class="space-y-4">
+                        
+                        <!-- Course Code -->
+                        <div>
+                            <label for="courseCode" class="block text-sm font-bold text-gray-400 mb-1">Course Code (Optional)</label>
+                            <input type="text" id="courseCode" placeholder="e.g., MAT101" 
+                                class="w-full px-4 py-2 bg-darkest border border-gray-700 rounded-lg text-cream placeholder-gray-600 focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors">
+                        </div>
+
+                        <!-- Credit Units -->
+                        <div>
+                            <label for="creditUnit" class="block text-sm font-bold text-gray-400 mb-1">Credit Units <span class="text-red-500">*</span></label>
+                            <input type="number" id="creditUnit" min="1" max="20" placeholder="e.g., 3" required
+                                class="w-full px-4 py-2 bg-darkest border border-gray-700 rounded-lg text-cream placeholder-gray-600 focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors">
+                        </div>
+
+                        <!-- Grade -->
+                        <div>
+                            <label for="grade" class="block text-sm font-bold text-gray-400 mb-1">Grade <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <select id="grade" required
+                                    class="w-full px-4 py-2 bg-darkest border border-gray-700 rounded-lg appearance-none text-cream focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors">
+                                    <option value="" disabled selected class="text-gray-500">Select Grade</option>
+                                    <option value="5">A (5.0)</option>
+                                    <option value="4">B (4.0)</option>
+                                    <option value="3">C (3.0)</option>
+                                    <option value="2">D (2.0)</option>
+                                    <option value="1">E (1.0)</option>
+                                    <option value="0">F (0.0)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Add Button -->
+                        <button type="submit" 
+                            class="w-full bg-green-700 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg shadow-md transition-colors flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Add Course
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results & List Section -->
+            <div class="md:col-span-2 flex flex-col gap-6">
+                
+                <!-- Score Card -->
+                <div class="bg-gradient-to-br from-green-900 to-charcoal text-cream rounded-xl shadow-lg p-6 relative overflow-hidden border border-gray-700">
+                    <!-- Decorative blur blobs -->
+                    <div class="absolute top-0 right-0 -mr-4 -mt-4 w-32 h-32 bg-green-500 opacity-10 rounded-full blur-xl"></div>
+                    <div class="absolute bottom-0 left-0 -ml-4 -mb-4 w-24 h-24 bg-green-700 opacity-20 rounded-full blur-xl"></div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 z-10 relative">
+                        <!-- Main CGPA Area -->
+                        <div class="text-center md:text-left">
+                            <h3 class="text-gray-400 text-sm font-medium uppercase tracking-wider">Final CGPA</h3>
+                            <div class="flex items-baseline gap-2 justify-center md:justify-start">
+                                <span id="cgpaDisplay" class="text-6xl font-bold text-white">0.00</span>
+                                <span class="text-gray-500 text-xl font-medium">/ 5.00</span>
+                            </div>
+                            <p class="text-sm mt-2 font-medium flex items-center justify-center md:justify-start gap-2">
+                                <span class="text-gray-400">Semester GPA:</span>
+                                <span id="sgpaDisplay" class="text-green-400 font-bold text-lg">0.00</span>
+                            </p>
+                        </div>
+
+                        <!-- Secondary Stats -->
+                        <div class="flex justify-center md:justify-end items-center gap-8 border-t md:border-t-0 md:border-l border-gray-700 pt-4 md:pt-0 md:pl-6">
+                            <div class="text-center">
+                                <p class="text-xs text-gray-400 uppercase tracking-wide">Total Units</p>
+                                <p id="totalUnits" class="text-2xl font-bold text-accent">0</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-xs text-gray-400 uppercase tracking-wide">Total Points</p>
+                                <p id="totalPoints" class="text-2xl font-bold text-accent">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Table -->
+                <div class="bg-charcoal rounded-xl shadow-lg overflow-hidden flex-1 flex flex-col border border-gray-700">
+                    <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800">
+                        <h2 class="font-bold text-cream">Course List (Current Semester)</h2>
+                        <button id="clearAllBtn" class="text-xs text-red-400 hover:text-red-300 font-bold hidden uppercase tracking-wide">Clear All</button>
+                    </div>
+                    
+                    <div class="overflow-x-auto table-container flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-900 text-accent text-xs uppercase sticky top-0">
+                                <tr>
+                                    <th class="px-6 py-3 font-bold">Course</th>
+                                    <th class="px-6 py-3 font-bold text-center">Unit</th>
+                                    <th class="px-6 py-3 font-bold text-center">Grade</th>
+                                    <th class="px-6 py-3 font-bold text-center">Points</th>
+                                    <th class="px-6 py-3 font-bold text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="courseTableBody" class="text-sm divide-y divide-gray-700">
+                                <!-- Dynamic rows will appear here -->
+                            </tbody>
+                        </table>
+                        
+                        <!-- Empty State -->
+                        <div id="emptyState" class="flex flex-col items-center justify-center py-12 text-gray-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="mb-3 opacity-50 text-green-700"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                            <p class="font-medium">No courses added yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div id="toast" class="fixed bottom-4 right-4 bg-gray-800 text-cream px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-3 border-l-4 border-accent">
+            <span id="toastMessage">Action successful</span>
+        </div>
+    </div>
+
+    <!-- Logic Script -->
+    <script>
+        // State management
+        let courses = [];
+        
+        // DOM Elements
+        const form = document.getElementById('courseForm');
+        const courseCodeInput = document.getElementById('courseCode');
+        const creditUnitInput = document.getElementById('creditUnit');
+        const gradeInput = document.getElementById('grade');
+        
+        // Previous Data Inputs
+        const prevCgpaInput = document.getElementById('prevCgpa');
+        const prevUnitsInput = document.getElementById('prevUnits');
+
+        const tableBody = document.getElementById('courseTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const cgpaDisplay = document.getElementById('cgpaDisplay');
+        const sgpaDisplay = document.getElementById('sgpaDisplay');
+        const totalUnitsDisplay = document.getElementById('totalUnits');
+        const totalPointsDisplay = document.getElementById('totalPoints');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const toast = document.getElementById('toast');
+
+        // Grade mapping for display
+        const gradeMap = {
+            '5': 'A',
+            '4': 'B',
+            '3': 'C',
+            '2': 'D',
+            '1': 'E',
+            '0': 'F'
+        };
+
+        // Event Listeners
+        form.addEventListener('submit', handleAddCourse);
+        clearAllBtn.addEventListener('click', clearAllCourses);
+        prevCgpaInput.addEventListener('input', render);
+        prevUnitsInput.addEventListener('input', render);
+
+        function handleAddCourse(e) {
+            e.preventDefault();
+
+            const courseCode = courseCodeInput.value.trim() || `Course ${courses.length + 1}`;
+            const creditUnit = parseInt(creditUnitInput.value);
+            const gradeValue = parseInt(gradeInput.value);
+
+            if (isNaN(creditUnit) || isNaN(gradeValue)) {
+                showToast("Please fill in valid numbers.", true);
+                return;
+            }
+
+            const newCourse = {
+                id: Date.now(),
+                code: courseCode,
+                unit: creditUnit,
+                gradeValue: gradeValue,
+                qualityPoints: creditUnit * gradeValue
+            };
+
+            courses.push(newCourse);
+            
+            // Reset form
+            courseCodeInput.value = '';
+            creditUnitInput.value = '';
+            gradeInput.value = '';
+            courseCodeInput.focus();
+
+            render();
+            showToast("Course added successfully!");
+        }
+
+        function removeCourse(id) {
+            courses = courses.filter(course => course.id !== id);
+            render();
+            showToast("Course removed.");
+        }
+
+        function clearAllCourses() {
+            if(confirm('Are you sure you want to clear all courses?')) {
+                courses = [];
+                render();
+                showToast("All courses cleared.");
+            }
+        }
+
+        function calculateCGPA() {
+            // 1. Current Semester Stats
+            const currentUnits = courses.reduce((sum, course) => sum + course.unit, 0);
+            const currentPoints = courses.reduce((sum, course) => sum + course.qualityPoints, 0);
+            
+            const sgpa = currentUnits === 0 ? 0 : (currentPoints / currentUnits);
+
+            // 2. Previous Stats
+            const prevCGPA = parseFloat(prevCgpaInput.value) || 0;
+            const prevUnits = parseInt(prevUnitsInput.value) || 0;
+            const prevPoints = prevCGPA * prevUnits;
+
+            // 3. Cumulative Stats
+            const cumulativeUnits = currentUnits + prevUnits;
+            const cumulativePoints = currentPoints + prevPoints;
+            const cgpa = cumulativeUnits === 0 ? 0 : (cumulativePoints / cumulativeUnits);
+
+            return {
+                sgpa: sgpa.toFixed(2),
+                cgpa: cgpa.toFixed(2),
+                cumulativeUnits,
+                cumulativePoints
+            };
+        }
+
+        function render() {
+            // clear table
+            tableBody.innerHTML = '';
+
+            // Toggle empty state
+            if (courses.length === 0) {
+                emptyState.style.display = 'flex';
+                clearAllBtn.classList.add('hidden');
+            } else {
+                emptyState.style.display = 'none';
+                clearAllBtn.classList.remove('hidden');
+            }
+
+            // Render rows
+            courses.forEach(course => {
+                const row = document.createElement('tr');
+                row.className = 'course-item border-b border-gray-700 hover:bg-gray-800';
+                row.innerHTML = `
+                    <td class="px-6 py-4 font-bold text-gray-200">${course.code}</td>
+                    <td class="px-6 py-4 text-center text-gray-400">${course.unit}</td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-900 text-green-300 border border-green-800">
+                            ${gradeMap[course.gradeValue]}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-center font-bold text-gray-300">${course.qualityPoints}</td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="removeCourse(${course.id})" class="text-gray-500 hover:text-red-400 transition-colors p-1 rounded-md hover:bg-red-900/30" title="Remove">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // Update Stats
+            const stats = calculateCGPA();
+            
+            // Animate numbers
+            cgpaDisplay.textContent = stats.cgpa;
+            sgpaDisplay.textContent = stats.sgpa;
+            totalUnitsDisplay.textContent = stats.cumulativeUnits;
+            totalPointsDisplay.textContent = stats.cumulativePoints.toFixed(0);
+
+            // Visual feedback on GPA card based on score
+            if (parseFloat(stats.cgpa) >= 4.5) {
+                cgpaDisplay.classList.add('text-green-400');
+                cgpaDisplay.classList.remove('text-white');
+            } else {
+                cgpaDisplay.classList.add('text-white');
+                cgpaDisplay.classList.remove('text-green-400');
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const toastEl = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            
+            msgEl.textContent = message;
+            toastEl.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300 z-50 flex items-center gap-3 border-l-4 ${isError ? 'bg-red-900 border-red-500 text-white' : 'bg-gray-800 border-accent text-white'}`;
+            
+            // Show
+            requestAnimationFrame(() => {
+                toastEl.classList.remove('translate-y-20', 'opacity-0');
+            });
+
+            // Hide after 3 seconds
+            setTimeout(() => {
+                toastEl.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initial render
+        render();
+
+    </script>
+</body>
+</html>
